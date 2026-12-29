@@ -18,7 +18,7 @@ export default function Specifications() {
     >
       <div className="grid items-center gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <img
-          src="/laptop-poster.webp"
+          src="/laptop-poster.webp?v=2"
           alt="Acer Aspire 3 azul, abierto"
           width="1400"
           height="1320"

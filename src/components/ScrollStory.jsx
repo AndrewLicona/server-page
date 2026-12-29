@@ -234,7 +234,7 @@ export default function ScrollStory({ quality }) {
           </Suspense>
           ) : (
             <img
-              src="/laptop-poster.webp"
+              src="/laptop-poster.webp?v=2"
               alt=""
               className={`absolute object-contain ${
                 landscape
