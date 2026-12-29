@@ -1,16 +1,16 @@
 services:
   backend:
     build: ./backend
-    ports:
-      - "8001:8000"
+    # Sin puerto en el host: nginx llega a él por la red interna (backend:8000).
+    # Para desarrollo, docker-compose.dev.yml lo publica en el 8001.
+    expose:
+      - "8000"
     restart: always
     read_only: true
     tmpfs:
       - /tmp
     security_opt:
       - apparmor=unconfined
-    environment:
-      - HOST_TARGET=host.docker.internal
     volumes:
       - /proc:/proc:ro
 

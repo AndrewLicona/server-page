@@ -26,7 +26,7 @@ y se abre sola conforme advanced.
 - **Métricas en vivo** — CPU, memoria, disco y uptime los publica FastAPI y se
   refrescan cada 3 s. Se ven a la vez en la pantalla del 3D y en la sección de
   gráficas, alimentados por un único `fetch` compartido.
-- **Secciones** — métricas y servicios publicados, hardware, stack y proyecto,
+- **Secciones** — métricas, hardware, stack y proyecto,
   todas sobre el mismo marco (`Section.jsx`) y responsive.
 - **Sin dependencias externas en tiempo de ejecución** — no hay HDR remotos ni
   fuentes externas: el entorno 3D se genera en local con `Lightformer`, así que
@@ -40,7 +40,7 @@ y se abre sola conforme advanced.
 | 3D | three.js 0.180 + @react-three/fiber 9 + @react-three/drei 10 |
 | Gráficas | Recharts 2 |
 | Iconos | lucide-react |
-| Backend | FastAPI + psutil (métricas del sistema y estado de los servicios) |
+| Backend | FastAPI + psutil (métricas del sistema) |
 | Despliegue | Docker + nginx, con Dockploy (un push a `main` = despliegue) |
 
 ## Puesta en marcha
@@ -59,8 +59,8 @@ El proxy de Vite manda `/api` a `http://127.0.0.1:8001` (ver
 **8001**:
 
 ```bash
-# Opción A: con Docker (mismo puerto que publica docker-compose)
-docker compose up -d backend
+# Opción A: con Docker (publica el 8001 solo en local)
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build backend
 
 # Opción B: con uvicorn en local
 cd backend
@@ -118,8 +118,6 @@ server-page/
 | Ruta | Respuesta |
 | --- | --- |
 | `GET /api/metrics` | `{cpu, memory, disk, uptime}` — se refresca cada 3 s |
-| `GET /api/status` | `{services: [{name, slug, url, online}]}` |
-| `GET /api/services` | `{services: [...]}` — lista de servicios publicados |
 | `GET /health` | `{status: "ok"}` |
 
 ## Cómo está montado el 3D
@@ -161,19 +159,13 @@ por jerarquía y no por nombre.
 ## Despliegue
 
 ```bash
-docker compose up -d --build   # frontend en :8080 y backend en :8001
+docker compose up -d --build   # frontend en :8080; el backend queda interno
 ```
 
 - `Dockerfile` — build multi-stage: Node 22 compila `dist/` y nginx lo sirve.
 - `nginx.conf` — SPA con fallback (`try_files`) y proxy `/api/` → `backend:8000`.
 - **Dockploy** — el repositorio es la fuente de verdad: cada push a `main`
   reconstruye la imagen y publica el sitio. No hay que tocar el pipeline.
-
-## Variables de entorno
-
-| Variable | Dónde | Para qué |
-| --- | --- | --- |
-| `HOST_TARGET` | backend | host al que se comprueban los puertos de los servicios (`host.docker.internal` en Docker) |
 
 ## Limitaciones conocidas
 

@@ -137,9 +137,6 @@ drawScreen(screen.ctx, {
   metrics: { cpu: 42, memory: 61, disk: 73, uptime: 372500 },
   history: [22, 31, 28, 44, 39, 51, 46, 38, 42, 35, 29, 42].map((cpu) => ({ cpu })),
   connected: true,
-  services: ["Portafolio", "Server Page", "YouTube Dashboard", "AdGuard Home"].map(
-    (name) => ({ name, online: true })
-  ),
   phase: "live",
 });
 screen.texture.needsUpdate = true;

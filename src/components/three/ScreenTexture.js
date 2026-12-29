@@ -162,10 +162,10 @@ function drawBoot(ctx) {
  *
  * @param {CanvasRenderingContext2D} ctx
  * @param {{metrics: object|null, history: Array, connected: boolean,
- *   services: Array|null, phase: string}} data
+ *   phase: string}} data
  */
 export function drawScreen(ctx, data) {
-  const { metrics, history, connected, services, phase } = data;
+  const { metrics, history, connected, phase } = data;
   const live = connected && metrics != null;
 
   const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
@@ -220,39 +220,28 @@ export function drawScreen(ctx, data) {
     drawBar(ctx, x + 28, y + height - 48, tileWidth - 56, 22, value ?? 0, color);
   });
 
-  // ---- Historial de CPU y tiempo encendido ----------------------------------
+  // ---- Historial de CPU -----------------------------------------------------
   const rowY = 406;
   const rowH = 288;
-  drawPanel(ctx, 36, rowY, 592, rowH);
+  drawPanel(ctx, 36, rowY, 672, rowH);
   ctx.fillStyle = COLORS.label;
   ctx.font = `36px ${MONO}`;
-  ctx.fillText("CPU", 64, rowY + 24);
-  ctx.textAlign = "right";
-  ctx.fillStyle = COLORS.text;
-  ctx.font = `bold 40px ${MONO}`;
-  ctx.fillText(live ? `up ${formatUptime(metrics.uptime)}` : "--", 600, rowY + 22);
-  ctx.textAlign = "left";
+  ctx.fillText("historial CPU", 64, rowY + 24);
   drawSparkline(
-    ctx, 64, rowY + 86, 536, rowH - 114,
+    ctx, 64, rowY + 86, 616, rowH - 114,
     history.map((point) => point.cpu ?? 0),
     live ? COLORS.blue : COLORS.muted
   );
 
-  // ---- Servicios publicados --------------------------------------------------
-  drawPanel(ctx, 652, rowY, 592, rowH);
-  const known = live && services?.length ? services : null;
-  if (!known) {
-    ctx.fillStyle = COLORS.label;
-    ctx.font = `36px ${MONO}`;
-    ctx.fillText("servicios", 680, rowY + 24);
-    ctx.fillText("sin datos", 680, rowY + 86);
-    return;
-  }
-  known.slice(0, 4).forEach((service, index) => {
-    const y = rowY + 26 + index * 62;
-    drawDot(ctx, 694, y + 20, 12, service.online ? COLORS.green : COLORS.red);
-    ctx.fillStyle = service.online ? COLORS.text : COLORS.label;
-    ctx.font = `38px ${MONO}`;
-    ctx.fillText(service.name, 726, y, 490);
-  });
+  // ---- Tiempo encendido -----------------------------------------------------
+  drawPanel(ctx, 733, rowY, 511, rowH);
+  ctx.fillStyle = COLORS.label;
+  ctx.font = `36px ${MONO}`;
+  ctx.fillText("encendido", 761, rowY + 24);
+  ctx.fillStyle = live ? COLORS.text : COLORS.muted;
+  ctx.font = `bold 84px ${MONO}`;
+  ctx.fillText(live ? formatUptime(metrics.uptime) : "--", 761, rowY + 88, 455);
+  ctx.fillStyle = COLORS.label;
+  ctx.font = `36px ${MONO}`;
+  ctx.fillText("ubuntu 24.04", 761, rowY + 214);
 }

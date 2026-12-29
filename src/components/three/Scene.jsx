@@ -25,7 +25,6 @@ export default function Scene({
   metrics,
   history,
   connected,
-  services,
 }) {
   const parts = useLaptopParts();
   const rigRef = useRef();
@@ -245,7 +244,6 @@ export default function Scene({
           metrics={metrics}
           history={history}
           connected={connected}
-          services={services}
           reducedMotion={quality.reducedMotion}
         />
 

@@ -1,0 +1,6 @@
+# Solo desarrollo: publica el backend donde lo espera el proxy de Vite.
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build backend
+services:
+  backend:
+    ports:
+      - "127.0.0.1:8001:8000"

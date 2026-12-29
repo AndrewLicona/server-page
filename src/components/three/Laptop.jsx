@@ -15,7 +15,6 @@ export default function Laptop({
   metrics,
   history,
   connected,
-  services,
   reducedMotion = false,
 }) {
   const { base, lid, screenPanel, hinge, center, baseBounds } = parts;
@@ -42,10 +41,10 @@ export default function Laptop({
   // --- Redibujamos la pantalla cuando llegan datos nuevos -------------------
   useEffect(() => {
     const phase = phaseAt(scrollRef?.current ?? 0);
-    drawScreen(screen.ctx, { metrics, history, connected, services, phase });
+    drawScreen(screen.ctx, { metrics, history, connected, phase });
     screen.texture.needsUpdate = true;
     lastPhase.current = phase;
-  }, [screen, scrollRef, metrics, history, connected, services]);
+  }, [screen, scrollRef, metrics, history, connected]);
 
   // --- LED de estado ------------------------------------------------------
   // El grupo que lo contiene ya resta el centro del modelo, así que aquí van
@@ -113,7 +112,6 @@ export default function Laptop({
         metrics,
         history,
         connected,
-        services,
         phase: currentPhase,
       });
       screen.texture.needsUpdate = true;

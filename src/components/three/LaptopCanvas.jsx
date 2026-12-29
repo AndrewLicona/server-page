@@ -26,7 +26,6 @@ export default function LaptopCanvas({
   metrics,
   history,
   connected,
-  services,
   frameloop = "always",
 }) {
   return (
@@ -54,7 +53,6 @@ export default function LaptopCanvas({
           metrics={metrics}
           history={history}
           connected={connected}
-          services={services}
         />
       </Suspense>
     </Canvas>

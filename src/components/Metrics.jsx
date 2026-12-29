@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
 import Section from "./Section";
-import Services from "./Services";
 import { useServerStore } from "../store/serverStore";
 
 const formatUptime = (seconds) => {
@@ -78,8 +77,7 @@ export default function Metrics() {
         </div>
       </dl>
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/60 p-5 lg:col-span-2">
+      <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/60 p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-base font-semibold text-slate-100">
               CPU y RAM en vivo
@@ -107,8 +105,6 @@ export default function Metrics() {
             )}
           </div>
         </div>
-        <Services />
-      </div>
     </Section>
   );
 }

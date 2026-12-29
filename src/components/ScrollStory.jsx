@@ -50,7 +50,7 @@ export default function ScrollStory({ quality }) {
   const [landscape, setLandscape] = useState(false);
   const [webgl] = useState(supportsWebGL);
 
-  const { metrics, history, connected, services } = useServerStore();
+  const { metrics, history, connected } = useServerStore();
   const reduced = quality.reducedMotion;
 
   // --- ¿Horizontal o vertical? ---------------------------------------------
@@ -99,8 +99,8 @@ export default function ScrollStory({ quality }) {
         from: 0.33,
         to: 0.61,
         eyebrow: "Estado en vivo",
-        title: "Servicios funcionando ahora mismo",
-        body: "CPU, memoria, disco y los servicios publicados: datos reales del servidor, actualizados cada 3 segundos.",
+        title: "Funcionando ahora mismo",
+        body: "CPU, memoria y disco: datos reales del servidor, actualizados cada 3 segundos.",
       },
       {
         id: "anatomy",
@@ -108,7 +108,7 @@ export default function ScrollStory({ quality }) {
         to: 0.89,
         eyebrow: "Anatomía",
         title: "Cada pieza cumple un papel",
-        body: "Un Celeron N4000 con 4 GB de RAM que mantiene varios servicios públicos.",
+        body: "Un Celeron N4000 con 4 GB de RAM basta para tener un servidor en casa.",
       },
       {
         id: "outro",
@@ -229,7 +229,6 @@ export default function ScrollStory({ quality }) {
               metrics={metrics}
               history={history}
               connected={connected}
-              services={services}
               frameloop={visible ? "always" : "never"}
             />
           </Suspense>
