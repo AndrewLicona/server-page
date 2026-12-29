@@ -1,61 +1,52 @@
-import { Cpu, Boxes, Recycle, FlaskConical } from "lucide-react";
+import Section from "./Section";
 
-const purposes = [
+const USES = [
   {
-    icon: Cpu,
-    title: "Aprendizaje Continuo",
-    description:
-      "Experimentación práctica con tecnologías de servidor, contenedores, networking y DevOps en un entorno real.",
+    title: "Alojar proyectos propios",
+    description: "Aplicaciones web y APIs desplegadas para probarlas y enseñarlas.",
   },
   {
-    icon: Boxes,
-    title: "Portfolio Técnico",
-    description:
-      "Demostración de habilidades en deployment, administración de sistemas y solución de problemas reales.",
+    title: "Administrarlo desde cualquier sitio",
+    description: "Gestión completa del servidor en remoto, desde cualquier dispositivo.",
   },
   {
-    icon: Recycle,
-    title: "Reutilización",
-    description:
-      "Dar nueva vida a hardware antiguo, convirtiendo un portátil en desuso en infraestructura útil y funcional.",
-  },
-  {
-    icon: FlaskConical,
-    title: "Experimentación",
-    description:
-      "Ambiente seguro para probar nuevas tecnologías, frameworks y configuraciones sin riesgo.",
+    title: "Experimentar sin riesgo",
+    description: "Un entorno aislado para probar tecnologías antes de producción.",
   },
 ];
 
+/** Por qué existe el proyecto y para qué se usa (antes eran dos secciones). */
 export default function ProjectPurpose() {
   return (
-    <section
-      id="proyecto"
-      className="container mx-auto scroll-mt-20 px-5 py-12 sm:px-6 sm:py-16"
-    >
-      <h2 className="mb-8 text-center text-2xl font-bold text-blue-300 sm:mb-12 sm:text-4xl">
-        ¿Por Qué Este Proyecto?
-      </h2>
-
-      <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:gap-6 md:grid-cols-2 sm:gap-8">
-        {purposes.map((purpose) => {
-          const Icon = purpose.icon;
-          return (
-            <div
-              key={purpose.title}
-              className="rounded-xl border border-blue-400/20 bg-slate-800/30 p-4 backdrop-blur-sm transition-all hover:-translate-y-1 hover:border-blue-400/40 sm:p-8"
-            >
-              <Icon className="mb-2 h-6 w-6 text-cyan-300 sm:mb-4 sm:h-9 sm:w-9" />
-              <h3 className="mb-1 text-sm font-semibold leading-snug sm:mb-2 sm:text-2xl">
-                {purpose.title}
-              </h3>
-              <p className="text-[11px] leading-relaxed text-gray-300 sm:text-base">
-                {purpose.description}
-              </p>
-            </div>
-          );
-        })}
+    <Section id="proyecto" title="Por qué un portátil viejo">
+      <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="max-w-prose space-y-5 text-lg leading-relaxed text-slate-300">
+          <p>
+            Estaba en desuso y todavía servía. Convertirlo en servidor le da una
+            segunda vida y evita comprar una máquina nueva.
+          </p>
+          <p>
+            También es una forma de aprender con algo real: contenedores, redes,
+            despliegues y los problemas que solo aparecen cuando un servicio
+            tiene que seguir encendido.
+          </p>
+        </div>
+        <div>
+          <h3 className="mb-2 text-base font-semibold text-slate-100">
+            Para qué se usa
+          </h3>
+          <ul className="divide-y divide-white/10">
+            {USES.map((use) => (
+              <li key={use.title} className="py-4">
+                <p className="text-lg font-medium text-slate-100">{use.title}</p>
+                <p className="mt-1 leading-relaxed text-slate-400">
+                  {use.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </section>
+    </Section>
   );
 }

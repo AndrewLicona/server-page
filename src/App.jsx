@@ -1,15 +1,12 @@
-import { Component, lazy, Suspense } from "react";
+import { Component } from "react";
 import ScrollStory from "./components/ScrollStory";
 import Metrics from "./components/Metrics";
 import Specifications from "./components/Specs";
 import TechStack from "./components/TechStack";
 import ProjectPurpose from "./components/ProjectPurpose";
-import UseCases from "./components/UseCases";
 import Footer from "./components/Footer";
 import Nav from "./components/Nav";
 import { useDeviceProfile } from "./hooks/useDeviceProfile";
-
-const LazyHero = lazy(() => import("./components/Hero"));
 
 /**
  * Cortafuegos de errores: si un componente falla, el resto de la página sigue
@@ -58,17 +55,13 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen text-white">
+      <div className="min-h-screen">
         <Nav />
         <ScrollStory quality={quality} />
-        <Suspense fallback={<div className="h-40" />}>
-          <LazyHero />
-        </Suspense>
         <Metrics />
         <Specifications />
         <TechStack />
         <ProjectPurpose />
-        <UseCases />
         <Footer />
       </div>
     </ErrorBoundary>

@@ -25,6 +25,7 @@ export default function Scene({
   metrics,
   history,
   connected,
+  services,
 }) {
   const parts = useLaptopParts();
   const rigRef = useRef();
@@ -109,17 +110,16 @@ export default function Scene({
 
     // Composición: en pantallas anchas el modelo se va a la derecha y el texto
     // ocupa la columna izquierda; en verticales el texto se queda arriba y el
-    // modelo sube para quedar pegado a él, dejando libre la parte baja para la
-    // leyenda de los puntos marcados.
+    // modelo baja para ocupar el hueco que queda debajo.
     const panX = wide ? 0.16 : 0;
-    const panY = wide ? 0 : -0.06;
+    const panY = wide ? 0 : 0.08;
 
     // Distancia mínima para que el portátil quepa con la composición elegida.
     //
     // Para cada esquina del modelo se impone |desvío| <= (profundidad + d) *
     // tan(medio ángulo), lo que se resuelve para d. Se toman las dos ramas
     // (esquina a un lado o al otro del eje) porque el encuadre descentra el
-    // modelo: en horizontal queda a la derecha y en vertical sube un poco.
+    // modelo: en horizontal queda a la derecha y en vertical baja un poco.
     let need = 0;
     if (parts?.corners) {
       for (const corner of parts.corners) {
@@ -185,7 +185,7 @@ export default function Scene({
 
   return (
     <>
-      <ambientLight intensity={0.42} color="#93c5fd" />
+      <ambientLight intensity={0.5} />
 
       {/* La cámara mira desde -Z, así que la luz clave va en ese mismo lado:
           si la ponemos al otro lado, el portátil queda en contraluz. */}
@@ -202,11 +202,12 @@ export default function Scene({
         shadow-camera-right={2}
         shadow-camera-top={2}
         shadow-camera-bottom={-2}
-        shadow-bias={-0.0008}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.006}
       />
 
-      <directionalLight position={[3, 1.4, 2.2]} intensity={0.55} color="#3b82f6" />
-      <directionalLight position={[0, -1.2, -1]} intensity={0.22} color="#22d3ee" />
+      <directionalLight position={[3, 1.4, 2.2]} intensity={0.6} color="#dbeafe" />
+      <directionalLight position={[0, -1.2, -1]} intensity={0.2} />
 
       {/* Entorno generado en local con Lightformers: sin descargar ningún HDR
           externo, así que la escena funciona igual sin conexión. */}
@@ -223,25 +224,17 @@ export default function Scene({
         <Lightformer
           form="rect"
           intensity={1.5}
-          color="#3b82f6"
+          color="#dbeafe"
           position={[4, 1, -2]}
           rotation={[0, -Math.PI / 2, 0]}
           scale={[4, 3, 1]}
         />
         <Lightformer
           form="ring"
-          intensity={2.4}
-          color="#22d3ee"
+          intensity={1.6}
+          color="#e0f2fe"
           position={[-4, 1.5, -1]}
           scale={3}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1}
-          color="#f472b6"
-          position={[0, -2, -2]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={[5, 3, 1]}
         />
       </Environment>
 
@@ -252,6 +245,7 @@ export default function Scene({
           metrics={metrics}
           history={history}
           connected={connected}
+          services={services}
           reducedMotion={quality.reducedMotion}
         />
 
@@ -288,19 +282,21 @@ export default function Scene({
             </mesh>
           </group>
         ))}
-      </group>
 
-      {quality.tier !== "low" && (
-        <ContactShadows
-          position={[0, -0.031, 0]}
-          opacity={0.45}
-          scale={3}
-          blur={2.6}
-          far={0.9}
-          resolution={quality.contactShadowResolution}
-          color="#020617"
-        />
-      )}
+        {/* Dentro del rig y a la altura real de la base: así la sombra gira
+            con el portátil y siempre lo toca. */}
+        {quality.tier !== "low" && (
+          <ContactShadows
+            position={[0, parts.floorY - 0.002, 0]}
+            opacity={0.85}
+            scale={2.4}
+            blur={2.2}
+            far={0.5}
+            resolution={quality.contactShadowResolution}
+            color="#000000"
+          />
+        )}
+      </group>
 
       <AdaptiveDpr pixelated />
     </>

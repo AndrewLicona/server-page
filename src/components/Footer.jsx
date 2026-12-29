@@ -1,18 +1,31 @@
-import { Heart } from "lucide-react";
+const LINK =
+  "text-slate-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-cyan-300";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-700/60 bg-slate-950/60">
-      <div className="container mx-auto px-5 py-10 text-center sm:px-6 sm:py-12">
-        <p className="mb-2 text-base text-gray-300 sm:text-lg">
-          Proyecto de Servidor Personal
-        </p>
-        <p className="mb-5 text-xs text-gray-500 sm:mb-6 sm:text-sm">
-          Acer Aspire 3 A315-42 · Ubuntu Server 24.04 LTS · Docker · Cloudflare
-        </p>
-        <p className="inline-flex items-center gap-2 text-xs text-gray-500 sm:text-sm">
-          Construido con pasion por aprender y experimentar
-          <Heart className="h-4 w-4 text-cyan-400" />
+    <footer className="border-t border-white/10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-10 text-sm leading-relaxed text-slate-400 sm:px-6 md:flex-row md:justify-between">
+        <p>Construido con pasión por aprender y experimentar.</p>
+        <p>
+          Modelo 3D:{" "}
+          <a
+            className={LINK}
+            href="https://sketchfab.com/3d-models/laptop-676e365f61f544e9a0236b7519e1bc90"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Laptop, de GeniusPilot2016
+          </a>{" "}
+          (
+          <a
+            className={LINK}
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CC BY 4.0
+          </a>
+          , con colores modificados)
         </p>
       </div>
     </footer>

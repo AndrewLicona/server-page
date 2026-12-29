@@ -21,7 +21,7 @@ app.add_middleware(
 PUBLIC_BASE = "https://andrefrndz.site"
 SERVICES = [
     {"name": "Portafolio", "slug": "mi-portafolio", "url": f"{PUBLIC_BASE}", "port": 3003},
-    {"name": "Server Page", "slug": "server-page", "url": f"{PUBLIC_BASE}/server", "port": 8080},
+    {"name": "Server Page", "slug": "server-page", "url": "https://miserverlab.xyz", "port": 8080},
     {"name": "YouTube Dashboard", "slug": "dashboard-youtube", "url": f"{PUBLIC_BASE}/youtube", "port": 5173},
     {"name": "AdGuard Home", "slug": "adguard-home", "url": f"{PUBLIC_BASE}/adguard", "port": 8800},
 ]

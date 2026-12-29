@@ -26,9 +26,8 @@ y se abre sola conforme advanced.
 - **Métricas en vivo** — CPU, memoria, disco y uptime los publica FastAPI y se
   refrescan cada 3 s. Se ven a la vez en la pantalla del 3D y en la sección de
   gráficas, alimentados por un único `fetch` compartido.
-- **Secciones** — métricas, hardware, stack tecnológico, propósito del
-  proyecto y casos de uso, todas responsive (las fichas van a dos columnas en
-  móvil).
+- **Secciones** — métricas y servicios publicados, hardware, stack y proyecto,
+  todas sobre el mismo marco (`Section.jsx`) y responsive.
 - **Sin dependencias externas en tiempo de ejecución** — no hay HDR remotos ni
   fuentes externas: el entorno 3D se genera en local con `Lightformer`, así que
   la portada se ve igual sin conexión.
@@ -89,7 +88,9 @@ server-page/
 ├── docs/                        capturas de la portada
 ├── public/
 │   ├── models/laptop.glb        modelo 3D del portátil
-│   └── laptop.webp              portada estática
+│   ├── laptop-poster.webp       portada estática si no hay WebGL
+│   ├── og.png                   imagen al compartir (tools/render-turntable.mjs)
+│   └── laptop.webp              foto de referencia del equipo
 ├── src/
 │   ├── components/
 │   │   ├── three/               escena 3D
@@ -97,6 +98,7 @@ server-page/
 │   │   │   ├── Scene.jsx            luces, encuadre y coreografía
 │   │   │   ├── Laptop.jsx           tapa, pantalla viva y LED de estado
 │   │   │   ├── useLaptopParts.js    separa base/tapa y monta el panel del LCD
+│   │   │   ├── screenPanel.js       rectángulo del LCD
 │   │   │   ├── ScreenTexture.js     dashboard dibujado en canvas
 │   │   │   ├── laptopMaterials.js   materiales reales del equipo
 │   │   │   └── LaptopCanvas.jsx     lienzo y calidad adaptativa

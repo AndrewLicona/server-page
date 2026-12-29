@@ -4,12 +4,18 @@ import * as THREE from "three";
 import { createScreenTexture, drawScreen } from "./ScreenTexture";
 import { sampleKeyframes } from "./choreography";
 
+const LED_ONLINE = new THREE.Color(0x34d399);
+const LED_OFFLINE = new THREE.Color(0xfbbf24);
+
+const phaseAt = (progress) => (progress < 0.3 ? "boot" : "live");
+
 export default function Laptop({
   parts,
   scrollRef,
   metrics,
   history,
   connected,
+  services,
   reducedMotion = false,
 }) {
   const { base, lid, screenPanel, hinge, center, baseBounds } = parts;
@@ -35,23 +41,34 @@ export default function Laptop({
 
   // --- Redibujamos la pantalla cuando llegan datos nuevos -------------------
   useEffect(() => {
-    drawScreen(screen.ctx, { metrics, history, phase: "live" });
+    const phase = phaseAt(scrollRef?.current ?? 0);
+    drawScreen(screen.ctx, { metrics, history, connected, services, phase });
     screen.texture.needsUpdate = true;
-    lastPhase.current = "live";
-  }, [screen, metrics, history]);
+    lastPhase.current = phase;
+  }, [screen, scrollRef, metrics, history, connected, services]);
 
   // --- LED de estado ------------------------------------------------------
-  // El grupo del portátil ya está desplazado al centro del modelo, así que
-  // el ancla se calcula también en ese marco y no en coordenadas de mundo.
+  // El grupo que lo contiene ya resta el centro del modelo, así que aquí van
+  // coordenadas del modelo sin centrar (restarlo otra vez hundía el LED).
   const ledAnchor = useMemo(() => {
     if (!baseBounds) return new THREE.Vector3(-0.36, 0.04, -0.2);
     const depth = baseBounds.max.z - baseBounds.min.z;
     return new THREE.Vector3(
-      baseBounds.min.x - center.x + 0.07,
-      baseBounds.max.y - center.y + 0.004,
-      baseBounds.min.z - center.z + depth * 0.14
+      baseBounds.min.x + 0.05,
+      baseBounds.max.y,
+      baseBounds.min.z + depth * 0.06
     );
-  }, [baseBounds, center]);
+  }, [baseBounds]);
+
+  // Luz de la pantalla: justo delante del LCD, hacia el teclado.
+  const screenGlow = useMemo(() => {
+    if (!screenPanel) return new THREE.Vector3(center.x, center.y, center.z);
+    screenPanel.geometry.computeBoundingBox();
+    const position = screenPanel.geometry.boundingBox.getCenter(new THREE.Vector3());
+    position.z -= 0.16;
+    return position;
+  }, [screenPanel, center]);
+  const screenLightRef = useRef();
 
   const ledRef = useRef();
   const ledLightRef = useRef();
@@ -82,22 +99,29 @@ export default function Laptop({
     if (screenPanel) {
       screenPanel.material.opacity = screenOn.current;
     }
+    if (screenLightRef.current) {
+      screenLightRef.current.intensity = 0.035 * screenOn.current;
+    }
 
     // La fase de arranque se decide aquí, no en el render: el progreso del
     // scroll cambia sin provocar re-renderizados, así que si lo leyéramos en
     // el render la pantalla se quedaría congelada en "boot".
-    const currentPhase = progress < 0.3 ? "boot" : "live";
+    const currentPhase = phaseAt(progress);
     if (currentPhase !== lastPhase.current) {
       lastPhase.current = currentPhase;
-      drawScreen(screen.ctx, { metrics, history, phase: currentPhase });
+      drawScreen(screen.ctx, {
+        metrics,
+        history,
+        connected,
+        services,
+        phase: currentPhase,
+      });
       screen.texture.needsUpdate = true;
     }
 
     // --- LED: verde si el servidor responde, ámbar si está aislado --------
     const pulse = 0.55 + Math.sin(state.clock.elapsedTime * 3) * 0.45;
-    const ledColor = connected
-      ? new THREE.Color(0x34d399)
-      : new THREE.Color(0xfbbf24);
+    const ledColor = connected ? LED_ONLINE : LED_OFFLINE;
     if (ledRef.current) {
       ledRef.current.material.color.copy(ledColor);
       ledRef.current.material.emissive.copy(ledColor);
@@ -105,7 +129,7 @@ export default function Laptop({
     }
     if (ledLightRef.current) {
       ledLightRef.current.color.copy(ledColor);
-      ledLightRef.current.intensity = connected ? 0.35 + pulse * 0.25 : 0.2;
+      ledLightRef.current.intensity = 0.004 + pulse * 0.004;
     }
   });
 
@@ -136,7 +160,7 @@ export default function Laptop({
 
       {/* LED de estado + su halo */}
       <mesh ref={ledRef} position={ledAnchor}>
-        <sphereGeometry args={[0.014, 16, 16]} />
+        <sphereGeometry args={[0.006, 16, 16]} />
         <meshStandardMaterial
           color="#34d399"
           emissive="#34d399"
@@ -146,18 +170,19 @@ export default function Laptop({
       </mesh>
       <pointLight
         ref={ledLightRef}
-        position={[ledAnchor.x - 0.04, ledAnchor.y + 0.05, ledAnchor.z]}
-        distance={0.6}
+        position={[ledAnchor.x, ledAnchor.y + 0.03, ledAnchor.z]}
+        distance={0.3}
         decay={2}
-        intensity={0.4}
+        intensity={0}
       />
 
       {/* Luz que irradia la pantalla, teñida por la carga de CPU */}
       <pointLight
-        position={[0, 0.13, 0.16]}
+        ref={screenLightRef}
+        position={screenGlow}
         distance={1.1}
         decay={2}
-        intensity={0.4}
+        intensity={0}
         color={load > 80 ? "#fbbf24" : "#60a5fa"}
       />
     </group>

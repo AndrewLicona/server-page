@@ -9,11 +9,13 @@
 import { useSyncExternalStore } from "react";
 
 const POLL_METRICS_MS = 3000;
+const POLL_STATUS_MS = 30000;
 const MAX_POINTS = 40;
 
 const initialState = {
   metrics: null,
   history: [],
+  services: null,
   connected: false,
   error: null,
   updatedAt: null,
@@ -23,6 +25,7 @@ let state = initialState;
 const listeners = new Set();
 
 let metricsTimer = null;
+let statusTimer = null;
 let inFlight = false;
 
 function emit(patch) {
@@ -64,9 +67,35 @@ async function fetchMetrics() {
   }
 }
 
-function start() {
+/** Estado de los servicios publicados. Si no responde queda en `null`
+ *  ("sin datos"): nunca damos por bueno un estado que no se ha comprobado. */
+async function fetchStatus() {
+  try {
+    const response = await fetch("/api/status", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { services } = await response.json();
+    emit({ services });
+  } catch {
+    emit({ services: null });
+  }
+}
+
+function startPolling() {
   fetchMetrics();
+  fetchStatus();
   metricsTimer = setInterval(fetchMetrics, POLL_METRICS_MS);
+  statusTimer = setInterval(fetchStatus, POLL_STATUS_MS);
+}
+
+function stopPolling() {
+  clearInterval(metricsTimer);
+  clearInterval(statusTimer);
+  metricsTimer = null;
+  statusTimer = null;
+}
+
+function start() {
+  startPolling();
 
   // No tiene sentido interrogar al servidor desde una pestaña oculta.
   if (typeof document !== "undefined") {
@@ -75,20 +104,18 @@ function start() {
 }
 
 function stop() {
-  clearInterval(metricsTimer);
-  metricsTimer = null;
+  stopPolling();
   if (typeof document !== "undefined") {
     document.removeEventListener("visibilitychange", handleVisibility);
   }
 }
 
 function handleVisibility() {
-  clearInterval(metricsTimer);
+  stopPolling();
   if (document.hidden) return;
 
   // Al volver a la pestaña recuperamos el estado de inmediato.
-  fetchMetrics();
-  metricsTimer = setInterval(fetchMetrics, POLL_METRICS_MS);
+  startPolling();
 }
 
 /**

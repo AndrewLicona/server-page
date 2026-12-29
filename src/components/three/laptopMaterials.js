@@ -27,11 +27,11 @@ export function useAcerTextures() {
   const [normal, roughness] = useTexture([brushedNormal, brushedRoughness]);
 
   normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
-  normal.repeat.set(3, 3);
+  normal.repeat.set(2, 2);
   normal.anisotropy = 8;
 
   roughness.wrapS = roughness.wrapT = THREE.RepeatWrapping;
-  roughness.repeat.set(3, 3);
+  roughness.repeat.set(2, 2);
 
   // `useTexture` devuelve un array nuevo en cada render, y eso invalidaba el
   // memo de las piezas del modelo (se reconstruia la escena entera en cada
@@ -53,7 +53,7 @@ export function styleLaptopMesh(mesh, bucket, textures) {
   const material = mesh.material;
   const name = material.name;
 
-  material.envMapIntensity = 1.25;
+  material.envMapIntensity = 1;
   material.color = new THREE.Color(PALETTE.deck);
   material.metalness = 0.3;
   material.roughness = 0.45;
@@ -62,20 +62,19 @@ export function styleLaptopMesh(mesh, bucket, textures) {
     case "case": {
       const isLid = bucket === "lid";
       material.color.set(isLid ? PALETTE.lid : PALETTE.deck);
-      material.metalness = isLid ? 0.62 : 0.42;
-      material.roughness = isLid ? 0.34 : 0.4;
+      material.metalness = 0.2;
+      material.roughness = 0.62;
       material.normalMap = textures.normal;
       material.roughnessMap = textures.roughness;
-      material.normalScale.set(isLid ? 0.32 : 0.2, isLid ? 0.32 : 0.2);
+      // El mapa es muy contrastado: con más relieve, cada píxel refleja la luz
+      // en una dirección distinta y el metal se llena de puntos blancos.
+      material.normalScale.set(0.035, 0.035);
       break;
     }
     case "touchpad":
       material.color.set(PALETTE.touchpad);
-      material.metalness = 0.3;
-      material.roughness = 0.38;
-      material.normalMap = textures.normal;
-      material.roughnessMap = textures.roughness;
-      material.normalScale.set(0.12, 0.12);
+      material.metalness = 0.15;
+      material.roughness = 0.5;
       break;
     case "keyboard":
       material.color.set(PALETTE.keyboard);

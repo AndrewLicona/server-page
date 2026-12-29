@@ -6,7 +6,6 @@ import {
   Layers,
   Lightbulb,
   Menu,
-  Target,
   X,
 } from "lucide-react";
 import { useServerStore } from "../store/serverStore";
@@ -16,7 +15,6 @@ const LINKS = [
   { href: "#especificaciones", label: "Hardware", icon: Cpu },
   { href: "#stack", label: "Stack", icon: Layers },
   { href: "#proyecto", label: "Proyecto", icon: Lightbulb },
-  { href: "#casos", label: "Casos", icon: Target },
 ];
 
 const REPO_URL = "https://github.com/AndrewLicona/server-page";
@@ -82,7 +80,7 @@ export default function Nav() {
           : "border-b border-transparent bg-slate-950/40 backdrop-blur-md"
       }`}
     >
-      <nav className="container mx-auto flex items-center justify-between gap-4 px-5 py-3 sm:px-6">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-6">
         <a
           href="#top"
           className="group flex shrink-0 items-center gap-2.5 font-semibold"
@@ -95,8 +93,8 @@ export default function Nav() {
           <span className="text-sm tracking-wide text-slate-100 transition-colors group-hover:text-cyan-200">
             server-page
           </span>
-          <span className="hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:inline">
-            home server
+          <span className="hidden text-xs text-slate-400 sm:inline">
+            servidor doméstico
           </span>
         </a>
 
@@ -117,7 +115,7 @@ export default function Nav() {
 
         <div className="flex items-center gap-2">
           <span
-            className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-medium sm:inline-flex ${
+            className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium sm:inline-flex ${
               connected
                 ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
                 : "border-amber-400/25 bg-amber-400/10 text-amber-300"
@@ -164,7 +162,7 @@ export default function Nav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 border-b border-white/5 py-3 text-sm last:border-b-0 ${linkClass(
+                  className={`flex items-center gap-3 border-b border-white/5 py-3.5 text-base last:border-b-0 ${linkClass(
                     link.href,
                     ""
                   )}`}
@@ -177,7 +175,7 @@ export default function Nav() {
 
             <div className="flex items-center justify-between gap-3 py-3">
               <span
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-medium ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium ${
                   connected
                     ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
                     : "border-amber-400/25 bg-amber-400/10 text-amber-300"
@@ -195,7 +193,7 @@ export default function Nav() {
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-[11px] text-slate-400 transition-colors hover:border-cyan-400/40 hover:text-cyan-300"
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-400 transition-colors hover:border-cyan-400/40 hover:text-cyan-300"
               >
                 <Github className="h-3.5 w-3.5" />
                 Código fuente

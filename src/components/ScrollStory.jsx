@@ -7,6 +7,20 @@ import { useServerStore } from "../store/serverStore";
  */
 const LaptopCanvas = lazy(() => import("./three/LaptopCanvas"));
 
+/** Pose fija con movimiento reducido: de frente y con la pantalla encendida. */
+const STILL_PROGRESS = 0.45;
+
+/** Sin WebGL no se monta el lienzo: fallaría en cada render. */
+function supportsWebGL() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
+
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const smoothstep = (t) => t * t * (3 - 2 * t);
 
@@ -34,8 +48,9 @@ export default function ScrollStory({ quality }) {
   const hintRef = useRef(null);
   const [visible, setVisible] = useState(true);
   const [landscape, setLandscape] = useState(false);
+  const [webgl] = useState(supportsWebGL);
 
-  const { metrics, history, connected } = useServerStore();
+  const { metrics, history, connected, services } = useServerStore();
   const reduced = quality.reducedMotion;
 
   // --- ¿Horizontal o vertical? ---------------------------------------------
@@ -56,7 +71,6 @@ export default function ScrollStory({ quality }) {
           id: "hero",
           from: -1,
           to: 2,
-          align: "center",
           eyebrow: null,
           title: "De Portátil a Servidor",
           body: "Transformando hardware antiguo en infraestructura moderna.",
@@ -68,7 +82,6 @@ export default function ScrollStory({ quality }) {
         id: "hero",
         from: -1,
         to: 0.14,
-        align: "center",
         eyebrow: null,
         title: "De Portátil a Servidor",
         body: "Transformando hardware antiguo en infraestructura moderna. Desliza para encenderlo.",
@@ -77,7 +90,6 @@ export default function ScrollStory({ quality }) {
         id: "boot",
         from: 0.13,
         to: 0.34,
-        align: "left",
         eyebrow: "Arranque",
         title: "Encendiendo el sistema",
         body: "Ubuntu Server 24.04 LTS, Docker y un túnel seguro de Cloudflare. Todo arranca con un solo comando.",
@@ -86,7 +98,6 @@ export default function ScrollStory({ quality }) {
         id: "live",
         from: 0.33,
         to: 0.61,
-        align: "right",
         eyebrow: "Estado en vivo",
         title: "Servicios funcionando ahora mismo",
         body: "CPU, memoria, disco y los servicios publicados: datos reales del servidor, actualizados cada 3 segundos.",
@@ -95,16 +106,14 @@ export default function ScrollStory({ quality }) {
         id: "anatomy",
         from: 0.6,
         to: 0.89,
-        align: "left",
         eyebrow: "Anatomía",
         title: "Cada pieza cumple un papel",
-        body: "Un Celeron N4000 con 4 GB de RAM que hoy expone varios servicios públicos sin despeinarse.",
+        body: "Un Celeron N4000 con 4 GB de RAM que mantiene varios servicios públicos.",
       },
       {
         id: "outro",
         from: 0.88,
         to: 1.2,
-        align: "center",
         eyebrow: null,
         title: "Todo desde un portátil",
         body: "Proyecto de aprendizaje, portfolio y reutilización de hardware en desuso.",
@@ -115,7 +124,7 @@ export default function ScrollStory({ quality }) {
   // --- Scroll: actualiza el progreso y los textos sin re-renderizar ---------
   useEffect(() => {
     if (reduced) {
-      progressRef.current = 0.02;
+      progressRef.current = STILL_PROGRESS;
       return undefined;
     }
 
@@ -182,15 +191,18 @@ export default function ScrollStory({ quality }) {
 
   const storyHeight = reduced ? "h-[100svh]" : quality.storyLength;
 
+  const percent = (value) =>
+    connected && value != null ? `${Math.round(value)}%` : "—";
   const legendValues = {
-    cpu: `${Math.round(metrics?.cpu ?? 0)}%`,
-    ram: `${Math.round(metrics?.memory ?? 0)}%`,
-    disk: `${Math.round(metrics?.disk ?? 0)}%`,
+    cpu: percent(metrics?.cpu),
+    ram: percent(metrics?.memory),
+    disk: percent(metrics?.disk),
     net: connected ? "ok" : "sin conexión",
   };
 
   return (
     <section
+      id="top"
       ref={sectionRef}
       className={`relative w-full ${storyHeight}`}
       aria-label="Presentación 3D del servidor"
@@ -203,6 +215,7 @@ export default function ScrollStory({ quality }) {
         />
 
         <div className="absolute inset-0" aria-hidden="true">
+          {webgl ? (
           <Suspense
             fallback={
               <div className="absolute inset-0 grid place-items-center">
@@ -216,9 +229,21 @@ export default function ScrollStory({ quality }) {
               metrics={metrics}
               history={history}
               connected={connected}
+              services={services}
               frameloop={visible ? "always" : "never"}
             />
           </Suspense>
+          ) : (
+            <img
+              src="/laptop-poster.webp"
+              alt=""
+              className={`absolute object-contain ${
+                landscape
+                  ? "right-[4%] top-1/2 w-[52%] -translate-y-1/2"
+                  : "inset-x-4 top-[34%] w-[calc(100%-2rem)]"
+              }`}
+            />
+          )}
         </div>
 
         {/* Textos superpuestos.
@@ -228,12 +253,8 @@ export default function ScrollStory({ quality }) {
         <div className="pointer-events-none relative z-10 h-full">
           <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-center px-5 sm:px-6">
             {overlays.map((overlay, index) => {
-              const alignment =
-                overlay.align === "left"
-                  ? "items-start text-left"
-                  : overlay.align === "right"
-                    ? "items-end text-right"
-                    : "items-center text-center";
+              // Un solo h1 en la página: el del primer bloque.
+              const Heading = index === 0 ? "h1" : "h2";
 
               return (
                 <div
@@ -243,20 +264,20 @@ export default function ScrollStory({ quality }) {
                   }}
                   className={`absolute flex flex-col gap-3 sm:gap-4 ${
                     landscape
-                      ? "inset-y-0 left-0 w-[400px] justify-center px-8 pt-0 items-start text-left lg:w-[440px]"
-                      : `inset-x-0 top-0 px-5 pt-[11vh] sm:px-6 sm:pt-[12vh] ${alignment}`
+                      ? "inset-y-0 left-0 w-[400px] justify-center px-6 lg:w-[460px]"
+                      : "inset-x-0 top-0 px-5 pt-[11svh] sm:px-6 sm:pt-[12svh]"
                   }`}
-                  style={{ opacity: 0 }}
+                  style={{ opacity: reduced ? 1 : 0 }}
                 >
                   {overlay.eyebrow && (
-                    <span className="w-fit rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-300 sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.25em]">
+                    <span className="w-fit rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-sm font-medium text-cyan-300">
                       {overlay.eyebrow}
                     </span>
                   )}
-                  <h1 className="max-w-full text-[26px] font-bold leading-tight text-gradient sm:text-4xl md:text-5xl lg:text-6xl">
+                  <Heading className="max-w-full pb-1 text-3xl font-bold leading-tight tracking-tight text-balance text-gradient sm:text-4xl md:text-5xl">
                     {overlay.title}
-                  </h1>
-                  <p className="max-w-full text-sm text-slate-300 sm:text-base md:text-[15px] lg:max-w-xl lg:text-base">
+                  </Heading>
+                  <p className="max-w-xl text-base leading-relaxed text-slate-300 lg:text-lg">
                     {overlay.body}
                   </p>
                 </div>
@@ -282,10 +303,10 @@ export default function ScrollStory({ quality }) {
                     className="h-1.5 w-1.5 rounded-full"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="text-[10px] font-medium uppercase tracking-[0.15em] text-slate-400">
+                  <span className="text-xs text-slate-300">
                     {item.label}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-100">
+                  <span className="text-xs font-semibold tabular-nums text-slate-100">
                     {legendValues[item.id]}
                   </span>
                 </span>
@@ -301,8 +322,8 @@ export default function ScrollStory({ quality }) {
             className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center"
             aria-hidden="true"
           >
-            <div className="flex flex-col items-center gap-2 text-slate-500">
-              <span className="text-[11px] uppercase tracking-[0.3em]">Scroll</span>
+            <div className="flex flex-col items-center gap-2 text-slate-400">
+              <span className="text-sm">Desliza</span>
               <span className="h-8 w-px animate-pulse bg-gradient-to-b from-cyan-400 to-transparent" />
             </div>
           </div>

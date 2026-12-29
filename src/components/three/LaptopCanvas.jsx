@@ -26,6 +26,7 @@ export default function LaptopCanvas({
   metrics,
   history,
   connected,
+  services,
   frameloop = "always",
 }) {
   return (
@@ -40,8 +41,9 @@ export default function LaptopCanvas({
         powerPreference: "high-performance",
       }}
       onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.15;
+        // Neutral conserva el tono de los colores; ACES volvía eléctrico el azul.
+        gl.toneMapping = THREE.NeutralToneMapping;
+        gl.toneMappingExposure = 1;
       }}
       style={{ touchAction: "pan-y" }}
     >
@@ -52,6 +54,7 @@ export default function LaptopCanvas({
           metrics={metrics}
           history={history}
           connected={connected}
+          services={services}
         />
       </Suspense>
     </Canvas>

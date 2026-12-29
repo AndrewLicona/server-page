@@ -12,7 +12,7 @@ import * as THREE from "three";
  * libertad sin escribir GLSL, y el coste por frame es despreciable porque solo
  * se redibuja cuando llegan datos nuevos (cada 3 s).
  *
- * El lienzo usa la proporción real del LCD del modelo (16:9, 1280x704) para que
+ * El lienzo usa la proporción real del LCD del modelo (1280x728) para que
  * el contenido no se deforme al proyectarlo sobre la pantalla.
  */
 
@@ -22,15 +22,15 @@ const HEIGHT = 728;
 const COLORS = {
   bg: "#04070f",
   panel: "#0b1220",
-  panelAlt: "#0f1a2e",
+  panelAlt: "#1a2740",
   border: "#1e293b",
   text: "#e2e8f0",
   muted: "#64748b",
+  label: "#94a3b8",
   blue: "#60a5fa",
   cyan: "#22d3ee",
   green: "#34d399",
   amber: "#fbbf24",
-  pink: "#f472b6",
   red: "#f87171",
 };
 
@@ -45,8 +45,10 @@ export function createScreenTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearFilter;
+  // La pantalla se ve mucho más pequeña que el lienzo: sin mipmaps el texto
+  // parpadea y se rompe al reducirlo.
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
 
   return { canvas, ctx, texture };
@@ -89,14 +91,7 @@ function drawBar(ctx, x, y, width, height, percent, color) {
 }
 
 function drawSparkline(ctx, x, y, width, height, values, color) {
-  roundRect(ctx, x, y, width, height, 12);
-  ctx.fillStyle = COLORS.panel;
-  ctx.fill();
-  ctx.strokeStyle = COLORS.border;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  if (!values.length) return;
+  if (values.length < 2) return;
 
   const step = width / Math.max(1, values.length - 1);
   ctx.beginPath();
@@ -107,7 +102,7 @@ function drawSparkline(ctx, x, y, width, height, values, color) {
     else ctx.lineTo(px, py);
   });
   ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 6;
   ctx.stroke();
 
   ctx.lineTo(x + (values.length - 1) * step, y + height);
@@ -129,188 +124,135 @@ function formatUptime(seconds) {
   return `${minutes}m`;
 }
 
+function drawPanel(ctx, x, y, width, height) {
+  roundRect(ctx, x, y, width, height, 20);
+  ctx.fillStyle = COLORS.panel;
+  ctx.fill();
+  ctx.strokeStyle = COLORS.border;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function drawDot(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function drawBoot(ctx) {
+  ctx.fillStyle = COLORS.cyan;
+  ctx.font = `bold 68px ${MONO}`;
+  ctx.fillText("> arrancando...", 72, 220);
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `46px ${MONO}`;
+  ctx.fillText("$ docker compose up -d", 72, 330);
+  ctx.fillStyle = COLORS.green;
+  ctx.fillRect(72, 416, 28, 50);
+}
+
 /**
  * Redibuja el contenido de la pantalla.
  *
+ * En la página la pantalla mide entre 250 y 500 px de ancho, menos de la mitad
+ * que este lienzo: por eso hay pocos datos y ningún texto baja de 36 px.
+ *
+ * Solo se pinta lo que ha respondido el backend. Sin conexión no hay cifras
+ * (serían las últimas recibidas, no las actuales).
+ *
  * @param {CanvasRenderingContext2D} ctx
- * @param {{metrics: object|null, history: Array, phase: string}} data
+ * @param {{metrics: object|null, history: Array, connected: boolean,
+ *   services: Array|null, phase: string}} data
  */
 export function drawScreen(ctx, data) {
-  const { metrics, history, phase } = data;
+  const { metrics, history, connected, services, phase } = data;
+  const live = connected && metrics != null;
 
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-  // Fondo con degradado
   const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
   gradient.addColorStop(0, "#081226");
   gradient.addColorStop(1, COLORS.bg);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Rejilla sutil de terminal
-  ctx.strokeStyle = "rgba(34, 211, 238, 0.045)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < WIDTH; x += 40) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, HEIGHT);
-    ctx.stroke();
-  }
-
   ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+
+  if (phase === "boot") {
+    drawBoot(ctx);
+    return;
+  }
 
   // ---- Cabecera -----------------------------------------------------------
-  ctx.fillStyle = "rgba(11, 18, 32, 0.92)";
-  ctx.fillRect(0, 0, WIDTH, 84);
-  ctx.strokeStyle = COLORS.border;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, 84);
-  ctx.lineTo(WIDTH, 84);
-  ctx.stroke();
-
   ctx.fillStyle = COLORS.cyan;
-  ctx.font = `bold 34px ${MONO}`;
-  ctx.fillText("server-page", 32, 24);
+  ctx.font = `bold 50px ${MONO}`;
+  ctx.fillText("server-page", 36, 30);
 
-  ctx.font = `22px ${MONO}`;
-  ctx.fillStyle = COLORS.muted;
-  ctx.fillText("ubuntu server 24.04 lts", 300, 30);
+  const statusColor = live ? COLORS.green : COLORS.amber;
+  const statusText = live ? "en línea" : "sin conexión";
+  ctx.font = `40px ${MONO}`;
+  ctx.textAlign = "right";
+  ctx.fillStyle = statusColor;
+  ctx.fillText(statusText, WIDTH - 36, 36);
+  drawDot(ctx, WIDTH - 66 - ctx.measureText(statusText).width, 57, 13, statusColor);
+  ctx.textAlign = "left";
 
-  // Estado de conexión
-  const online = metrics != null;
-  const dotX = WIDTH - 176;
-  ctx.beginPath();
-  ctx.arc(dotX, 42, 11, 0, Math.PI * 2);
-  ctx.fillStyle = online ? COLORS.green : COLORS.red;
-  ctx.fill();
-  ctx.fillStyle = online ? COLORS.green : COLORS.red;
-  ctx.font = `22px ${MONO}`;
-  ctx.fillText(online ? "online" : "offline", dotX + 24, 31);
-
-  // ---- Métricas en tarjetas ----------------------------------------------
-  const cpu = metrics?.cpu ?? 0;
-  const memory = metrics?.memory ?? 0;
-  const disk = metrics?.disk ?? 0;
-
+  // ---- Métricas ------------------------------------------------------------
   const tiles = [
-    { label: "CPU", value: cpu, color: loadLevel(cpu) },
-    { label: "RAM", value: memory, color: loadLevel(memory) },
-    { label: "DISCO", value: disk, color: loadLevel(disk) },
+    { label: "CPU", value: metrics?.cpu },
+    { label: "RAM", value: metrics?.memory },
+    { label: "DISCO", value: metrics?.disk },
   ];
-
-  const tileWidth = 389;
-  const tileGap = 24;
+  const tileWidth = 386;
   tiles.forEach((tile, index) => {
-    const x = 32 + index * (tileWidth + tileGap);
-    const y = 112;
-    const height = 194;
+    const value = live ? (tile.value ?? 0) : null;
+    const color = live ? loadLevel(value) : COLORS.muted;
+    const x = 36 + index * (tileWidth + 25);
+    const y = 116;
+    const height = 266;
 
-    roundRect(ctx, x, y, tileWidth, height, 16);
-    ctx.fillStyle = COLORS.panel;
-    ctx.fill();
-    ctx.strokeStyle = COLORS.border;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = `20px ${MONO}`;
-    ctx.fillText(tile.label, x + 24, y + 22);
-
-    ctx.fillStyle = tile.color;
-    ctx.font = `bold 54px ${MONO}`;
-    ctx.textAlign = "right";
-    ctx.fillText(`${Math.round(tile.value)}%`, x + tileWidth - 24, y + 52);
-    ctx.textAlign = "left";
-
-    drawBar(ctx, x + 24, y + height - 48, tileWidth - 48, 20, tile.value, tile.color);
+    drawPanel(ctx, x, y, tileWidth, height);
+    ctx.fillStyle = COLORS.label;
+    ctx.font = `40px ${MONO}`;
+    ctx.fillText(tile.label, x + 28, y + 26);
+    ctx.fillStyle = color;
+    ctx.font = `bold 112px ${MONO}`;
+    ctx.fillText(live ? `${Math.round(value)}%` : "--", x + 24, y + 84);
+    drawBar(ctx, x + 28, y + height - 48, tileWidth - 56, 22, value ?? 0, color);
   });
 
-  // ---- Historial de CPU ----------------------------------------------------
-  const chartX = 32;
-  const chartY = 330;
-  const chartW = 776;
-  const chartH = 230;
-
-  roundRect(ctx, chartX, chartY, chartW, chartH, 16);
-  ctx.fillStyle = COLORS.panel;
-  ctx.fill();
-  ctx.strokeStyle = COLORS.border;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.muted;
-  ctx.font = `20px ${MONO}`;
-  ctx.fillText("historial de cpu", chartX + 24, chartY + 20);
-
-  const cpuSeries = history.map((point) => point.cpu ?? 0);
-  drawSparkline(ctx, chartX + 24, chartY + 56, chartW - 48, chartH - 88, cpuSeries, COLORS.blue);
-
-  // ---- Uptime y stack ------------------------------------------------------
-  const sideX = 832;
-  const sideW = 416;
-
-  roundRect(ctx, sideX, chartY, sideW, chartH, 16);
-  ctx.fillStyle = COLORS.panel;
-  ctx.fill();
-  ctx.strokeStyle = COLORS.border;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = COLORS.muted;
-  ctx.font = `20px ${MONO}`;
-  ctx.fillText("uptime", sideX + 24, chartY + 20);
+  // ---- Historial de CPU y tiempo encendido ----------------------------------
+  const rowY = 406;
+  const rowH = 288;
+  drawPanel(ctx, 36, rowY, 592, rowH);
+  ctx.fillStyle = COLORS.label;
+  ctx.font = `36px ${MONO}`;
+  ctx.fillText("CPU", 64, rowY + 24);
+  ctx.textAlign = "right";
   ctx.fillStyle = COLORS.text;
-  ctx.font = `bold 34px ${MONO}`;
-  ctx.fillText(formatUptime(metrics?.uptime), sideX + 24, chartY + 48);
+  ctx.font = `bold 40px ${MONO}`;
+  ctx.fillText(live ? `up ${formatUptime(metrics.uptime)}` : "--", 600, rowY + 22);
+  ctx.textAlign = "left";
+  drawSparkline(
+    ctx, 64, rowY + 86, 536, rowH - 114,
+    history.map((point) => point.cpu ?? 0),
+    live ? COLORS.blue : COLORS.muted
+  );
 
-  ctx.fillStyle = COLORS.muted;
-  ctx.font = `20px ${MONO}`;
-  ctx.fillText("stack", sideX + 24, chartY + 100);
-
-  const stack = ["docker", "casaos", "cloudflare", "ssh"];
-  stack.forEach((item, index) => {
-    const x = sideX + 24 + (index % 2) * 196;
-    const y = chartY + 134 + Math.floor(index / 2) * 38;
-    ctx.fillStyle = COLORS.cyan;
-    ctx.font = `20px ${MONO}`;
-    ctx.fillText(`· ${item}`, x, y);
-  });
-
-  // ---- Registro del sistema ------------------------------------------------
-  ctx.fillStyle = COLORS.muted;
-  ctx.font = `18px ${MONO}`;
-  const logs = [
-    "[ok] cloudflared tunnel established",
-    "[ok] casaos services healthy (4/4)",
-  ];
-  logs.forEach((line, index) => {
-    ctx.fillText(line, 32, 584 + index * 30);
-  });
-
-  ctx.fillStyle = "rgba(34, 211, 238, 0.08)";
-  ctx.fillRect(32, 660, WIDTH - 64, 2);
-
-  ctx.fillStyle = COLORS.cyan;
-  ctx.font = `18px ${MONO}`;
-  ctx.fillText("$ docker compose ps --format '{{.Service}}  {{.Status}}'", 32, 676);
-  ctx.fillStyle = COLORS.muted;
-  ctx.fillText("4 services running", 660, 676);
-
-  // ---- Nota de fase (arranque) --------------------------------------------
-  if (phase === "boot") {
-    ctx.fillStyle = "rgba(4, 7, 15, 0.88)";
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.fillStyle = COLORS.cyan;
-    ctx.font = `bold 40px ${MONO}`;
-    ctx.fillText("> arrancando servicios...", 64, 250);
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = `26px ${MONO}`;
-    ctx.fillText("$ docker compose up -d", 64, 316);
-    ctx.fillStyle = COLORS.green;
-    ctx.fillRect(64, 366, 20, 30);
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = `22px ${MONO}`;
-    ctx.fillText("descargando capas...", 100, 370);
+  // ---- Servicios publicados --------------------------------------------------
+  drawPanel(ctx, 652, rowY, 592, rowH);
+  const known = live && services?.length ? services : null;
+  if (!known) {
+    ctx.fillStyle = COLORS.label;
+    ctx.font = `36px ${MONO}`;
+    ctx.fillText("servicios", 680, rowY + 24);
+    ctx.fillText("sin datos", 680, rowY + 86);
+    return;
   }
+  known.slice(0, 4).forEach((service, index) => {
+    const y = rowY + 26 + index * 62;
+    drawDot(ctx, 694, y + 20, 12, service.online ? COLORS.green : COLORS.red);
+    ctx.fillStyle = service.online ? COLORS.text : COLORS.label;
+    ctx.font = `38px ${MONO}`;
+    ctx.fillText(service.name, 726, y, 490);
+  });
 }
