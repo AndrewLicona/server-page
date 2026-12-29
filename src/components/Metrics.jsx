@@ -78,33 +78,33 @@ export default function Metrics() {
       </dl>
 
       <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/60 p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-base font-semibold text-slate-100">
-              CPU y RAM en vivo
-            </h3>
-            <div className="flex gap-4 text-sm text-slate-400">
-              <span className="flex items-center gap-2">
-                <span className="h-0.5 w-4 bg-blue-400" />
-                CPU
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="h-0.5 w-4 bg-pink-400" />
-                RAM
-              </span>
-            </div>
-          </div>
-          <div className="h-60 w-full sm:h-72">
-            {history.length < 2 ? (
-              <div className="flex h-full items-center justify-center text-sm text-slate-400">
-                {connected ? "Recopilando datos…" : "Sin datos que mostrar"}
-              </div>
-            ) : (
-              <Suspense fallback={null}>
-                <MetricsChart history={history} />
-              </Suspense>
-            )}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-base font-semibold text-slate-100">
+            CPU y RAM en vivo
+          </h3>
+          <div className="flex gap-4 text-sm text-slate-400">
+            <span className="flex items-center gap-2">
+              <span className="h-0.5 w-4 bg-blue-400" />
+              CPU
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="h-0.5 w-4 bg-pink-400" />
+              RAM
+            </span>
           </div>
         </div>
+        <div className="h-60 w-full sm:h-72">
+          {history.length < 2 ? (
+            <div className="flex h-full items-center justify-center text-sm text-slate-400">
+              {connected ? "Recopilando datos…" : "Sin datos que mostrar"}
+            </div>
+          ) : (
+            <Suspense fallback={null}>
+              <MetricsChart history={history} />
+            </Suspense>
+          )}
+        </div>
+      </div>
     </Section>
   );
 }
