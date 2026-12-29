@@ -1,33 +1,55 @@
 # server-page
 
-**Un Acer Aspire 3 A314-31 reconvertido en servidor doméstico** (Ubuntu Server
-24.04 LTS + Docker + túnel de Cloudflare), contado con una portada 3D real: el
-portátil se abre, enciende la pantalla y enseña sus propias **métricas en
-vivo** mientras haces scroll.
+Documentación de un **Acer Aspire 3 A314-31 reconvertido en servidor doméstico**:
+hardware, arquitectura y métricas en tiempo real, con una portada 3D del propio
+equipo.
 
-![Portada en escritorio: el dashboard vive dentro de la pantalla del portátil](docs/preview-escritorio.png)
-
-La pantalla del modelo no es una imagen pegada: el dashboard se dibuja en un
-canvas y se proyecta **sobre el rectángulo real del LCD** del archivo 3D, con su
-misma inclinación y su mismo marco. Y la tapa se mueve: empieza a medio cerrar
-y se abre sola conforme advanced.
+**Web publicada:** <https://miserverlab.xyz>
 
 | Escritorio | Móvil |
 | --- | --- |
-| ![Vista en escritorio](docs/preview-escritorio.png) | ![Vista en móvil](docs/preview-movil.png) |
+| ![Portada en escritorio con las métricas en la pantalla del portátil](docs/preview-escritorio.png) | ![Portada en móvil](docs/preview-movil.png) |
+
+## El servidor
+
+| | |
+| --- | --- |
+| Equipo | Acer Aspire 3 A314-31 |
+| Procesador | Intel Celeron N3350, 2 núcleos |
+| Memoria | 4 GB |
+| Sistema | Ubuntu Server 24.04 LTS |
+| Publicación | Docker, Dokploy y túnel de Cloudflare |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  V["Visitante"] --> C["Cloudflare<br/>miserverlab.xyz"]
+  C -->|"túnel"| N["nginx<br/>puerto 8080"]
+  N -->|"/"| W["Web estática"]
+  N -->|"/api"| F["FastAPI<br/>red interna, 8000"]
+  F --> P["psutil<br/>/proc del host"]
+```
+
+El backend no publica ningún puerto en el host: solo se llega a él a través de
+nginx, por la red interna de Docker Compose.
 
 ## Qué hay dentro
 
-- **Portada 3D scroll-driven** — escena real en three.js: la cámara encuadra
-  el modelo calculando su silueta exacta, la tapa se cierra y se abre, y los
-  hotspots marcan CPU, RAM, disco y red sobre la base. La composición cambia
+- **Portada 3D guiada por el scroll** — escena en three.js: la cámara encuadra
+  el modelo calculando su silueta exacta, la tapa se abre al avanzar y unos
+  puntos marcan CPU, RAM, disco y red sobre la base. La composición cambia
   según la orientación: en horizontal el texto ocupa la columna izquierda y el
   modelo la derecha; en vertical el texto va arriba y el modelo debajo.
 - **Métricas en vivo** — CPU, memoria, disco y uptime los publica FastAPI y se
   refrescan cada 3 s. Se ven a la vez en la pantalla del 3D y en la sección de
-  gráficas, alimentados por un único `fetch` compartido.
+  gráficas, alimentados por un único `fetch` compartido. Si el
+  backend no responde, la pantalla deja de mostrar cifras y las tarjetas avisan
+  de que es el último dato recibido.
 - **Secciones** — métricas, hardware, arquitectura, stack y proyecto,
   todas sobre el mismo marco (`Section.jsx`) y responsive.
+- **Alternativas** — sin WebGL se muestra una imagen del portátil; con movimiento
+  reducido, la escena queda fija y con la pantalla encendida.
 - **Sin dependencias externas en tiempo de ejecución** — no hay HDR remotos ni
   fuentes externas: el entorno 3D se genera en local con `Lightformer`, así que
   la portada se ve igual sin conexión.
@@ -41,7 +63,7 @@ y se abre sola conforme advanced.
 | Gráficas | Recharts 2 |
 | Iconos | lucide-react |
 | Backend | FastAPI + psutil (métricas del sistema) |
-| Despliegue | Docker + nginx, con Dockploy (un push a `main` = despliegue) |
+| Despliegue | Docker + nginx, con Dokploy (un push a `main` = despliegue) |
 
 ## Puesta en marcha
 
@@ -85,7 +107,7 @@ server-page/
 ├── backend/                     API de métricas
 │   ├── app/main.py              endpoints + lectura con psutil
 │   └── Dockerfile
-├── docs/                        capturas de la portada
+├── docs/                        capturas de este README
 ├── public/
 │   ├── models/laptop.glb        modelo 3D del portátil
 │   ├── laptop-poster.webp       portada estática si no hay WebGL
@@ -103,13 +125,21 @@ server-page/
 │   │   │   ├── laptopMaterials.js   materiales reales del equipo
 │   │   │   └── LaptopCanvas.jsx     lienzo y calidad adaptativa
 │   │   ├── ScrollStory.jsx      portada con scroll y capas de texto
-│   │   ├── Nav.jsx              scroll-spy, estado en línea y menú móvil
-│   │   └── ...                  resto de secciones (métricas, hardware…)
+│   │   ├── Nav.jsx              sección activa, estado en línea y menú móvil
+│   │   ├── Section.jsx          marco común de las secciones
+│   │   ├── Metrics.jsx          métricas en vivo
+│   │   ├── MetricsChart.jsx     gráfica (Recharts, en su propio paquete)
+│   │   ├── Specs.jsx            hardware
+│   │   ├── Architecture.jsx     recorrido de una petición
+│   │   ├── TechStack.jsx        software instalado
+│   │   └── ProjectPurpose.jsx   motivación y uso
 │   ├── hooks/useDeviceProfile.js  calidad según el dispositivo
 │   ├── store/serverStore.js       estado de métricas compartido
-│   └── styles/index.css
+│   └── styles/index.css           colores y estilos base
+├── tools/                       generación de la imagen para redes
 ├── Dockerfile                    build multi-stage + nginx
-├── docker-compose.yml
+├── docker-compose.yml           producción
+├── docker-compose.dev.yml       publica el backend en local
 └── nginx.conf                    sirve dist/ y hace proxy a /api
 ```
 
@@ -123,8 +153,8 @@ server-page/
 ## Cómo está montado el 3D
 
 - **`choreography.js`** — una sola curva gobierna todo el recorrido: la pose de
-  la cámara, el giro del rig y **el ángulo de la tapa**. La tapa se cierra un
-  poco al entrar y se abre sola al hacer scroll, con un respiro mínimo
+  la cámara, el giro del rig y **el ángulo de la tapa**. La tapa empieza a
+  medio cerrar y se abre al hacer scroll, con un respiro mínimo
   proporcional a la carga de CPU.
 - **`Scene.jsx`** — luces y encuadre. La distancia de cámara no es un número
   fijo: se calcula sobre las ocho esquinas reales del modelo, de modo que el
@@ -164,16 +194,33 @@ docker compose up -d --build   # frontend en :8080; el backend queda interno
 
 - `Dockerfile` — build multi-stage: Node 22 compila `dist/` y nginx lo sirve.
 - `nginx.conf` — SPA con fallback (`try_files`) y proxy `/api/` → `backend:8000`.
-- **Dockploy** — el repositorio es la fuente de verdad: cada push a `main`
+  Los archivos que no existen devuelven 404, para que Cloudflare no guarde la
+  página HTML en caché como si fuera una imagen.
+- **Dokploy** — el repositorio es la fuente de verdad: cada push a `main`
   reconstruye la imagen y publica el sitio. No hay que tocar el pipeline.
+
+### Imágenes en caché
+
+Cloudflare guarda las imágenes unas horas. Al cambiar `og.png` o
+`laptop-poster.webp` hay que subir el número de versión de su dirección (`?v=3`)
+en `index.html`, `Specs.jsx` y `ScrollStory.jsx`.
+
+La imagen para redes se genera con el servidor de desarrollo en marcha. El
+script usa la ruta de Chrome en Windows:
+
+```bash
+ORIGIN=http://127.0.0.1:5173 node tools/render-turntable.mjs --w=1200 --h=630 --overlay=og --out=public/og.png
+```
 
 ## Limitaciones conocidas
 
-- **Las métricas son las del contenedor, no las del host**: `psutil` lee el
-  `/proc` del contenedor. Para ver el consumo real del portátil habría que
-  montar el `/proc` del host o consultar el socket de Docker.
-- `npm run deploy` y `deploy_server.sh` son el camino de despliegue manual
-  anterior a Dockploy; el habitual es el push a `main`.
+- **El disco es el de la partición donde Docker guarda sus datos.** CPU, memoria y
+  tiempo encendido son los del equipo, porque `docker-compose.yml` monta el
+  `/proc` del host en solo lectura.
+- **El historial no se guarda**: la gráfica empieza de cero en cada visita y
+  conserva las últimas 40 muestras (unos dos minutos).
+- `npm run deploy` y `npm run deploy-server` son el despliegue manual anterior a
+  Dokploy; el habitual es el push a `main`.
 
 ## Créditos
 
