@@ -108,7 +108,7 @@ export default function ScrollStory({ quality }) {
         to: 0.89,
         eyebrow: "Anatomía",
         title: "Cada pieza cumple un papel",
-        body: "Un Celeron N4000 con 4 GB de RAM basta para tener un servidor en casa.",
+        body: "Un Celeron N3350 con 4 GB de RAM basta para tener un servidor en casa.",
       },
       {
         id: "outro",

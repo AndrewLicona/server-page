@@ -5,7 +5,7 @@ import brushedNormal from "../../assets/textures/brushed-normal.png";
 import brushedRoughness from "../../assets/textures/brushed-roughness.png";
 
 /**
- * Paleta y materiales del Acer Aspire 3 A315-42 real.
+ * Paleta y materiales del Acer Aspire 3 A314-31 real.
  *
  * Los colores no están inventados: se muestrearon directamente de las fotos
  * de referencia del equipo (tapa #2f6ea8, deck #3062a9, teclado #141526).

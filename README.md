@@ -1,6 +1,6 @@
 # server-page
 
-**Un Acer Aspire 3 A315-42 reconvertido en servidor doméstico** (Ubuntu Server
+**Un Acer Aspire 3 A314-31 reconvertido en servidor doméstico** (Ubuntu Server
 24.04 LTS + Docker + túnel de Cloudflare), contado con una portada 3D real: el
 portátil se abre, enciende la pantalla y enseña sus propias **métricas en
 vivo** mientras haces scroll.

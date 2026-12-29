@@ -1,9 +1,9 @@
 import Section from "./Section";
 
 const SPECS = [
-  ["Modelo", "Acer Aspire 3 A315-42", "El portátil azul de la portada"],
-  ["Procesador", "Gama básica", "Suficiente para servicios ligeros"],
-  ["Memoria", "4 GB DDR4", "Obliga a elegir bien qué se ejecuta"],
+  ["Modelo", "Acer Aspire 3 A314-31", "El portátil azul de la portada"],
+  ["Procesador", "Intel Celeron N3350", "Dos núcleos, suficiente para servicios ligeros"],
+  ["Memoria", "4 GB de RAM", "Obliga a elegir bien qué se ejecuta"],
   ["Almacenamiento", "SSD de 512 GB", "Para datos y proyectos"],
   ["Sistema", "Ubuntu Server 24.04 LTS", "Sin escritorio, con soporte a largo plazo"],
   ["Seguridad", "Firewall activo", "Con actualizaciones de seguridad al día"],
