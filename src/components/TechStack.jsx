@@ -1,4 +1,4 @@
-import { Box, Globe, LayoutDashboard, Lock, Network, Terminal } from "lucide-react";
+import { Box, Globe, LayoutDashboard, Lock, Rocket, Terminal } from "lucide-react";
 import Section from "./Section";
 
 const TECHNOLOGIES = [
@@ -23,9 +23,9 @@ const TECHNOLOGIES = [
     description: "Acceso remoto a la terminal para administrar el equipo.",
   },
   {
-    name: "Red",
-    icon: Network,
-    description: "Puertos y rutas configurados para el acceso remoto.",
+    name: "Dokploy",
+    icon: Rocket,
+    description: "Construye y publica cada cambio que llega a la rama principal.",
   },
   {
     name: "Seguridad",
@@ -38,15 +38,15 @@ export default function TechStack() {
   return (
     <Section
       id="stack"
-      title="Con qué funciona"
-      intro="Las piezas de software que convierten el portátil en servidor."
+      title="Stack"
+      intro="Software instalado y la función de cada pieza."
     >
       <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-3">
         {TECHNOLOGIES.map((tech) => {
           const Icon = tech.icon;
           return (
             <li key={tech.name} className="flex gap-4">
-              <Icon className="mt-1 h-6 w-6 shrink-0 text-cyan-400" strokeWidth={1.75} />
+              <Icon className="mt-1 h-6 w-6 shrink-0 text-accent" strokeWidth={1.75} />
               <div>
                 <h3 className="text-lg font-semibold text-slate-100">{tech.name}</h3>
                 <p className="mt-1 leading-relaxed text-slate-400">

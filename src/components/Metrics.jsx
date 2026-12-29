@@ -22,16 +22,16 @@ export default function Metrics() {
   const stale = metrics != null && !connected;
 
   const usage = [
-    { label: "CPU", value: metrics?.cpu, bar: "bg-blue-400" },
-    { label: "RAM", value: metrics?.memory, bar: "bg-pink-400" },
-    { label: "Disco", value: metrics?.disk, bar: "bg-cyan-400" },
+    { label: "CPU", value: metrics?.cpu, bar: "bg-accent" },
+    { label: "RAM", value: metrics?.memory, bar: "bg-accent" },
+    { label: "Disco", value: metrics?.disk, bar: "bg-accent" },
   ];
 
   return (
     <Section
       id="metricas"
       title="Estado del sistema"
-      intro="Lo que está haciendo el servidor ahora mismo, actualizado cada 3 segundos."
+      intro="Uso de recursos del servidor en tiempo real, actualizado cada 3 segundos."
       aside={
         <p
           className={`text-sm ${connected ? "text-emerald-300" : "text-amber-300"}`}
@@ -77,18 +77,18 @@ export default function Metrics() {
         </div>
       </dl>
 
-      <div className="min-w-0 rounded-xl border border-white/10 bg-slate-900/60 p-5">
+      <div className="min-w-0 rounded-xl border border-white/10 bg-white/[0.03] p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold text-slate-100">
-            CPU y RAM en vivo
+            Uso de CPU y RAM
           </h3>
           <div className="flex gap-4 text-sm text-slate-400">
             <span className="flex items-center gap-2">
-              <span className="h-0.5 w-4 bg-blue-400" />
+              <span className="h-0.5 w-4 bg-accent" />
               CPU
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-0.5 w-4 bg-pink-400" />
+              <span className="w-4 border-t-2 border-dashed border-[#d4d8df]" />
               RAM
             </span>
           </div>

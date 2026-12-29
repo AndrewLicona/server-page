@@ -9,9 +9,9 @@ function Loader() {
     <Html center>
       <div className="flex w-48 flex-col items-center gap-3">
         <div className="h-1 w-full overflow-hidden rounded-full bg-slate-700/50">
-          <div className="h-full w-1/3 animate-[loading_1.1s_ease-in-out_infinite] rounded-full bg-cyan-400" />
+          <div className="h-full w-1/3 animate-[loading_1.1s_ease-in-out_infinite] rounded-full bg-accent" />
         </div>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-400">
+        <p className="text-sm text-slate-400">
           Cargando modelo 3D
         </p>
       </div>

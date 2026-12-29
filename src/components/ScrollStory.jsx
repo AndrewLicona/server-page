@@ -34,10 +34,10 @@ function rangeOpacity(progress, from, to) {
 
 /** Leyenda compacta de los puntos marcados sobre la base del portátil. */
 const LEGEND = [
-  { id: "cpu", label: "CPU", color: "#22d3ee" },
-  { id: "ram", label: "RAM", color: "#60a5fa" },
-  { id: "disk", label: "Disco", color: "#fbbf24" },
-  { id: "net", label: "Red", color: "#34d399" },
+  { id: "cpu", label: "CPU", color: "#7aa7e0" },
+  { id: "ram", label: "RAM", color: "#a78bca" },
+  { id: "disk", label: "Disco", color: "#d9a94a" },
+  { id: "net", label: "Red", color: "#5fb98c" },
 ];
 
 export default function ScrollStory({ quality }) {
@@ -72,8 +72,8 @@ export default function ScrollStory({ quality }) {
           from: -1,
           to: 2,
           eyebrow: null,
-          title: "De Portátil a Servidor",
-          body: "Transformando hardware antiguo en infraestructura moderna.",
+          title: "De portátil a servidor",
+          body: "Documentación de un servidor doméstico montado sobre un Acer Aspire 3 en desuso.",
         },
       ];
     }
@@ -83,40 +83,40 @@ export default function ScrollStory({ quality }) {
         from: -1,
         to: 0.14,
         eyebrow: null,
-        title: "De Portátil a Servidor",
-        body: "Transformando hardware antiguo en infraestructura moderna. Desliza para encenderlo.",
+        title: "De portátil a servidor",
+        body: "Documentación de un servidor doméstico montado sobre un Acer Aspire 3 en desuso.",
       },
       {
         id: "boot",
         from: 0.13,
         to: 0.34,
-        eyebrow: "Arranque",
-        title: "Encendiendo el sistema",
-        body: "Ubuntu Server 24.04 LTS, Docker y un túnel seguro de Cloudflare. Todo arranca con un solo comando.",
+        eyebrow: "Software",
+        title: "Arranque del sistema",
+        body: "Ubuntu Server 24.04 LTS, Docker y un túnel seguro de Cloudflare. Todo arranca con Docker Compose.",
       },
       {
         id: "live",
         from: 0.33,
         to: 0.61,
-        eyebrow: "Estado en vivo",
-        title: "Funcionando ahora mismo",
-        body: "CPU, memoria y disco: datos reales del servidor, actualizados cada 3 segundos.",
+        eyebrow: "Monitorización",
+        title: "Métricas en tiempo real",
+        body: "Uso de CPU, memoria y disco leído del propio servidor cada 3 segundos.",
       },
       {
         id: "anatomy",
         from: 0.6,
         to: 0.89,
-        eyebrow: "Anatomía",
-        title: "Cada pieza cumple un papel",
-        body: "Un Celeron N3350 con 4 GB de RAM basta para tener un servidor en casa.",
+        eyebrow: "Hardware",
+        title: "Componentes principales",
+        body: "Intel Celeron N3350 de dos núcleos y 4 GB de RAM.",
       },
       {
         id: "outro",
         from: 0.88,
         to: 1.2,
         eyebrow: null,
-        title: "Todo desde un portátil",
-        body: "Proyecto de aprendizaje, portfolio y reutilización de hardware en desuso.",
+        title: "Detalles del proyecto",
+        body: "Métricas, especificaciones, arquitectura y decisiones, a continuación.",
       },
     ];
   }, [reduced]);
@@ -208,18 +208,12 @@ export default function ScrollStory({ quality }) {
       aria-label="Presentación 3D del servidor"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        {/* Haló de fondo detrás del modelo */}
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/10 blur-[90px]"
-          aria-hidden="true"
-        />
-
         <div className="absolute inset-0" aria-hidden="true">
           {webgl ? (
           <Suspense
             fallback={
               <div className="absolute inset-0 grid place-items-center">
-                <div className="h-10 w-10 animate-spin rounded-full border-2 border-cyan-400/25 border-t-cyan-400" />
+                <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/15 border-t-accent" />
               </div>
             }
           >
@@ -269,11 +263,11 @@ export default function ScrollStory({ quality }) {
                   style={{ opacity: reduced ? 1 : 0 }}
                 >
                   {overlay.eyebrow && (
-                    <span className="w-fit rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-sm font-medium text-cyan-300">
+                    <span className="text-base font-medium text-accent">
                       {overlay.eyebrow}
                     </span>
                   )}
-                  <Heading className="max-w-full pb-1 text-3xl font-bold leading-tight tracking-tight text-balance text-gradient sm:text-4xl md:text-5xl">
+                  <Heading className="max-w-full pb-1 text-3xl font-semibold leading-tight tracking-tight text-balance text-slate-50 sm:text-4xl md:text-5xl">
                     {overlay.title}
                   </Heading>
                   <p className="max-w-xl text-base leading-relaxed text-slate-300 lg:text-lg">
@@ -292,7 +286,7 @@ export default function ScrollStory({ quality }) {
             className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center px-4"
             style={{ opacity: 0 }}
           >
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-full border border-white/10 bg-slate-950/85 px-4 py-2 backdrop-blur-md">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-md border border-white/10 bg-page/90 px-4 py-2 backdrop-blur-md">
               {LEGEND.map((item) => (
                 <span
                   key={item.id}
@@ -323,7 +317,7 @@ export default function ScrollStory({ quality }) {
           >
             <div className="flex flex-col items-center gap-2 text-slate-400">
               <span className="text-sm">Desliza</span>
-              <span className="h-8 w-px animate-pulse bg-gradient-to-b from-cyan-400 to-transparent" />
+              <span className="h-8 w-px bg-slate-500" />
             </div>
           </div>
         )}

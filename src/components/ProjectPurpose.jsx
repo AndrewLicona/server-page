@@ -18,17 +18,17 @@ const USES = [
 /** Por qué existe el proyecto y para qué se usa (antes eran dos secciones). */
 export default function ProjectPurpose() {
   return (
-    <Section id="proyecto" title="Por qué un portátil viejo">
+    <Section id="proyecto" title="Motivación y uso">
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="max-w-prose space-y-5 text-lg leading-relaxed text-slate-300">
           <p>
-            Estaba en desuso y todavía servía. Convertirlo en servidor le da una
-            segunda vida y evita comprar una máquina nueva.
+            El equipo estaba en desuso y seguía siendo funcional. Convertirlo en
+            servidor le da una segunda vida y evita comprar una máquina nueva.
           </p>
           <p>
-            También es una forma de aprender con algo real: contenedores, redes,
-            despliegues y los problemas que solo aparecen cuando un servicio
-            tiene que seguir encendido.
+            El proyecto sirve además como práctica en un entorno real: contenedores,
+            redes, despliegues y mantenimiento de un servicio que debe seguir
+            encendido.
           </p>
         </div>
         <div>

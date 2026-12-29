@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/* Un solo color de acento, el azul del portátil, sobre fondo neutro. */
+@theme {
+  --color-page: #0e1116;
+  --color-accent: #7aa7e0;
+}
+
 @layer base {
   html {
-    background-color: #0b1120;
+    background-color: var(--color-page);
     scroll-behavior: smooth;
   }
 
@@ -11,7 +17,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-cyan-400);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
@@ -19,11 +25,5 @@
     html {
       scroll-behavior: auto;
     }
-  }
-}
-
-@layer utilities {
-  .text-gradient {
-    @apply bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent;
   }
 }

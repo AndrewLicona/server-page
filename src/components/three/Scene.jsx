@@ -11,10 +11,10 @@ const FRAME_MARGIN = 1.07;
 
 /** Puntos marcados sobre la base: nunca sobre la pantalla, para no taparla. */
 const HOTSPOT_COLORS = {
-  cpu: "#22d3ee",
-  ram: "#60a5fa",
-  disk: "#fbbf24",
-  net: "#34d399",
+  cpu: "#7aa7e0",
+  ram: "#a78bca",
+  disk: "#d9a94a",
+  net: "#5fb98c",
 };
 
 const UP = new THREE.Vector3(0, 1, 0);

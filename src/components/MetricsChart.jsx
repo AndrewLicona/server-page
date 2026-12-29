@@ -21,15 +21,15 @@ export default function MetricsChart({ history }) {
       <AreaChart data={history}>
         <defs>
           <linearGradient id="cpuFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="#60a5fa" stopOpacity={0} />
+            <stop offset="0%" stopColor="#7aa7e0" stopOpacity={0.25} />
+            <stop offset="100%" stopColor="#7aa7e0" stopOpacity={0} />
           </linearGradient>
           <linearGradient id="ramFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f472b6" stopOpacity={0.3} />
-            <stop offset="100%" stopColor="#f472b6" stopOpacity={0} />
+            <stop offset="0%" stopColor="#94a3b8" stopOpacity={0.12} />
+            <stop offset="100%" stopColor="#94a3b8" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
+        <CartesianGrid stroke="#262c35" strokeDasharray="3 3" vertical={false} />
         <XAxis
           dataKey="t"
           tickFormatter={formatClock}
@@ -40,7 +40,7 @@ export default function MetricsChart({ history }) {
         <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={12} width={44} unit="%" />
         <Tooltip
           contentStyle={{
-            backgroundColor: "#0f172a",
+            backgroundColor: "#151a21",
             borderColor: "#334155",
             borderRadius: "0.5rem",
           }}
@@ -53,7 +53,7 @@ export default function MetricsChart({ history }) {
         <Area
           type="monotone"
           dataKey="cpu"
-          stroke="#60a5fa"
+          stroke="#7aa7e0"
           strokeWidth={2}
           fill="url(#cpuFill)"
           name="cpu"
@@ -62,7 +62,8 @@ export default function MetricsChart({ history }) {
         <Area
           type="monotone"
           dataKey="memory"
-          stroke="#f472b6"
+          stroke="#d4d8df"
+          strokeDasharray="6 4"
           strokeWidth={2}
           fill="url(#ramFill)"
           name="memory"

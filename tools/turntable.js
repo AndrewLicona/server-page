@@ -34,7 +34,7 @@ renderer.toneMappingExposure = 1;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#05070f");
+scene.background = new THREE.Color("#0e1116");
 
 const camera = new THREE.PerspectiveCamera(38, WIDTH / HEIGHT, 0.1, 60);
 camera.position.set(0, 0.72, -3.3);
@@ -248,16 +248,11 @@ function drawOverlay() {
   if (OVERLAY === "none") return;
 
   if (OVERLAY === "og") {
-    // Título con el degradado de la marca
-    const gradient = ctx.createLinearGradient(64, 0, 64, 90);
-    gradient.addColorStop(0, "#67e8f9");
-    gradient.addColorStop(1, "#60a5fa");
-
     ctx.textBaseline = "top";
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 78px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText("De Portátil", 64, 150);
-    ctx.fillText("a Servidor", 64, 236);
+    ctx.fillText("De portátil", 64, 150);
+    ctx.fillText("a servidor", 64, 236);
 
     ctx.fillStyle = "#94a3b8";
     ctx.font = "30px 'Segoe UI', system-ui, sans-serif";
@@ -270,18 +265,14 @@ function drawOverlay() {
     ctx.fillText("miserverlab.xyz", 64, 500);
 
     // Marca arriba a la izquierda
-    ctx.fillStyle = "#22d3ee";
-    ctx.beginPath();
-    ctx.arc(80, 92, 11, 0, Math.PI * 2);
-    ctx.fill();
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "bold 30px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText("server-page", 104, 78);
+    ctx.fillText("server-page", 64, 78);
   }
 
   if (OVERLAY === "mark") {
     ctx.textBaseline = "top";
-    ctx.fillStyle = "#22d3ee";
+    ctx.fillStyle = "#7aa7e0";
     ctx.beginPath();
     ctx.arc(WIDTH / 2 - 108, HEIGHT - 78, 10, 0, Math.PI * 2);
     ctx.fill();

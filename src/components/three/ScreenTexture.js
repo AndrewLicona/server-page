@@ -20,18 +20,17 @@ const WIDTH = 1280;
 const HEIGHT = 728;
 
 const COLORS = {
-  bg: "#04070f",
-  panel: "#0b1220",
-  panelAlt: "#1a2740",
-  border: "#1e293b",
+  bg: "#0b0e13",
+  panel: "#151a21",
+  panelAlt: "#29313c",
+  border: "#29313c",
   text: "#e2e8f0",
   muted: "#64748b",
   label: "#94a3b8",
-  blue: "#60a5fa",
-  cyan: "#22d3ee",
-  green: "#34d399",
-  amber: "#fbbf24",
-  red: "#f87171",
+  blue: "#7aa7e0",
+  green: "#5fb98c",
+  amber: "#d9a94a",
+  red: "#e07a72",
 };
 
 const MONO = "ui-monospace, 'Cascadia Code', Consolas, monospace";
@@ -71,10 +70,10 @@ function roundRect(ctx, x, y, width, height, radius) {
 }
 
 function loadLevel(value) {
-  if (value == null) return COLORS.cyan;
+  if (value == null) return COLORS.blue;
   if (value > 80) return COLORS.red;
   if (value > 60) return COLORS.amber;
-  return COLORS.cyan;
+  return COLORS.blue;
 }
 
 function drawBar(ctx, x, y, width, height, percent, color) {
@@ -141,7 +140,7 @@ function drawDot(ctx, x, y, radius, color) {
 }
 
 function drawBoot(ctx) {
-  ctx.fillStyle = COLORS.cyan;
+  ctx.fillStyle = COLORS.blue;
   ctx.font = `bold 68px ${MONO}`;
   ctx.fillText("> arrancando...", 72, 220);
   ctx.fillStyle = COLORS.muted;
@@ -169,7 +168,7 @@ export function drawScreen(ctx, data) {
   const live = connected && metrics != null;
 
   const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  gradient.addColorStop(0, "#081226");
+  gradient.addColorStop(0, "#11161d");
   gradient.addColorStop(1, COLORS.bg);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -183,7 +182,7 @@ export function drawScreen(ctx, data) {
   }
 
   // ---- Cabecera -----------------------------------------------------------
-  ctx.fillStyle = COLORS.cyan;
+  ctx.fillStyle = COLORS.text;
   ctx.font = `bold 50px ${MONO}`;
   ctx.fillText("server-page", 36, 30);
 

@@ -26,7 +26,7 @@ y se abre sola conforme advanced.
 - **Métricas en vivo** — CPU, memoria, disco y uptime los publica FastAPI y se
   refrescan cada 3 s. Se ven a la vez en la pantalla del 3D y en la sección de
   gráficas, alimentados por un único `fetch` compartido.
-- **Secciones** — métricas, hardware, stack y proyecto,
+- **Secciones** — métricas, hardware, arquitectura, stack y proyecto,
   todas sobre el mismo marco (`Section.jsx`) y responsive.
 - **Sin dependencias externas en tiempo de ejecución** — no hay HDR remotos ni
   fuentes externas: el entorno 3D se genera en local con `Lightformer`, así que

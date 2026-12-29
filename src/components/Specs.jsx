@@ -1,7 +1,7 @@
 import Section from "./Section";
 
 const SPECS = [
-  ["Modelo", "Acer Aspire 3 A314-31", "El portátil azul de la portada"],
+  ["Modelo", "Acer Aspire 3 A314-31", "Portátil de 14 pulgadas"],
   ["Procesador", "Intel Celeron N3350", "Dos núcleos, suficiente para servicios ligeros"],
   ["Memoria", "4 GB de RAM", "Obliga a elegir bien qué se ejecuta"],
   ["Almacenamiento", "SSD de 512 GB", "Para datos y proyectos"],
@@ -13,8 +13,8 @@ export default function Specifications() {
   return (
     <Section
       id="especificaciones"
-      title="El hardware"
-      intro="Un portátil de consumo normal, sin piezas de servidor."
+      title="Hardware"
+      intro="Especificaciones del equipo, un portátil de consumo."
     >
       <div className="grid items-center gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <img
